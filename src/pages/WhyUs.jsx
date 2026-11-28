@@ -91,7 +91,8 @@ function WhyUs() {
     <div className="why-page">
       <Header />
 
-      {/* ================= HERO ================= */}
+      <main>
+        {/* ================= HERO ================= */}
       <section className="why-hero">
         <div className="why-container why-hero-content">
           <div className="why-breadcrumb">
@@ -296,6 +297,8 @@ function WhyUs() {
           </div>
         </div>
       </section>
+
+      </main>
 
       <Footer />
     </div>

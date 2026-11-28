@@ -552,7 +552,7 @@
     "loadingTitle": "Loading booking status...",
     "loadingDesc": "Retrieving live status from NOOR AL AFIYA care records.",
     "notFoundTitle": "Track your care request",
-    "notFoundPlaceholder": "Enter Booking Reference (e.g. REQ-12345678)",
+    "notFoundPlaceholder": "Enter Reference (e.g. REQ-123456)",
     "trackRequest": "Track Request",
     "trackingTitle": "Track your care request",
     "trackingDesc": "Follow every stage of your request from submission through completion.",

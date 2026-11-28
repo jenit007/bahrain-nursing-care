@@ -114,7 +114,8 @@ function Contact() {
     <div className="contact-page">
       <Header />
 
-      {/* ================= HERO ================= */}
+      <main>
+        {/* ================= HERO ================= */}
       <section className="contact-hero">
         <div className="contact-container contact-hero-content">
           <div className="contact-breadcrumb">
@@ -415,6 +416,8 @@ function Contact() {
           </div>
         </div>
       </section>
+
+      </main>
 
       <Footer />
     </div>

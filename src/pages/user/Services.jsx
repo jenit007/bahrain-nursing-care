@@ -7,10 +7,10 @@ import patientCareImage from "../../assets/services/patient-care.webp";
 import elderCareImage from "../../assets/services/elder-care.webp";
 import newbornCareImage from "../../assets/services/newborn-care.webp";
 import childrenCareImage from "../../assets/services/children-care.webp";
-import icuCareImage from "../../assets/services/icu-patient-care.jpg";
-import cancerCareImage from "../../assets/services/cancer-patient-care.png";
-import ventilatorCareImage from "../../assets/services/ventilator-patient-care.jpg";
-import bloodCollectionImage from "../../assets/services/blood-collection-service.jpg";
+import icuCareImage from "../../assets/services/icu-patient-care.webp";
+import cancerCareImage from "../../assets/services/cancer-patient-care.webp";
+import ventilatorCareImage from "../../assets/services/ventilator-patient-care.webp";
+import bloodCollectionImage from "../../assets/services/blood-collection-service.webp";
 
 import { useTranslation } from "../../hooks/useTranslation";
 import "./Services.css";

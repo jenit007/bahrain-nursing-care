@@ -63,7 +63,7 @@ app.use(cookieParser());
 // General API rate limiter
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 250,
+  max: process.env.NODE_ENV === "test" ? 5000 : 250,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: "Too many requests. Please try again shortly." },
@@ -72,7 +72,7 @@ const apiLimiter = rateLimit({
 // Public form submission rate limiter
 const submissionLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 30,
+  max: process.env.NODE_ENV === "production" ? 30 : 1000,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: "Too many submissions from this IP. Please try again later." },

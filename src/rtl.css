@@ -54,10 +54,8 @@
 }
 
 /* ── Navigation ── */
-[dir="rtl"] .home-nav,
 [dir="rtl"] .about-nav,
 [dir="rtl"] .services-nav,
-[dir="rtl"] .why-container .home-nav,
 [dir="rtl"] .care-form-nav-inner,
 [dir="rtl"] .status-nav-inner {
   flex-direction: row-reverse;
@@ -854,7 +852,6 @@
 
 /* ── Responsive RTL adjustments ── */
 @media (max-width: 768px) {
-  [dir="rtl"] .home-nav,
   [dir="rtl"] .about-nav,
   [dir="rtl"] .services-nav,
   [dir="rtl"] .care-form-nav-inner,

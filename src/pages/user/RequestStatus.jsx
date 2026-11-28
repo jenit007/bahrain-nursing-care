@@ -154,7 +154,8 @@ function RequestStatus() {
                 placeholder={t("requestStatus.notFoundPlaceholder")}
                 aria-label="Booking Reference"
                 style={{
-                  flex: "1 1 240px",
+                  flex: "1 1 auto",
+                  maxWidth: "340px",
                   height: "44px",
                   padding: "0 14px",
                   borderRadius: "10px",
@@ -208,7 +209,8 @@ function RequestStatus() {
               placeholder={t("requestStatus.trackAnother")}
               aria-label="Track booking reference"
               style={{
-                flex: "1 1 240px",
+                flex: "1 1 auto",
+                maxWidth: "340px",
                 height: "42px",
                 padding: "0 14px",
                 borderRadius: "10px",

@@ -8,10 +8,10 @@ import patientCareImg     from "../assets/services/patient-care.webp";
 import elderCareImg       from "../assets/services/elder-care.webp";
 import newbornCareImg     from "../assets/services/newborn-care.webp";
 import childrenCareImg    from "../assets/services/children-care.webp";
-import icuCareImg         from "../assets/services/icu-patient-care.jpg";
-import cancerCareImg      from "../assets/services/cancer-patient-care.png";
-import ventilatorCareImg  from "../assets/services/ventilator-patient-care.jpg";
-import bloodCollectionImg from "../assets/services/blood-collection-service.jpg";
+import icuCareImg         from "../assets/services/icu-patient-care.webp";
+import cancerCareImg      from "../assets/services/cancer-patient-care.webp";
+import ventilatorCareImg  from "../assets/services/ventilator-patient-care.webp";
+import bloodCollectionImg from "../assets/services/blood-collection-service.webp";
 
 const SLIDES = [
   {
@@ -119,12 +119,6 @@ function HeroSlideshow() {
     if (prefersReduced.current) return;
     clearInterval(intervalRef.current);
 
-    /* Use a closure ref to track currentIndex without stale closures */
-    let currentIndex = 0;
-
-    /* Sync current index on first run */
-    setCurrent(c => { currentIndex = c; return c; });
-
     intervalRef.current = setInterval(() => {
       setCurrent(c => {
         const next = (c + 1) % SLIDES.length;
@@ -136,7 +130,6 @@ function HeroSlideshow() {
           setOutgoing(null);
           setPhase("idle");
         }, TRANSITION_MS);
-        currentIndex = next;
         return next;
       });
     }, DISPLAY_MS + TRANSITION_MS);

@@ -4,10 +4,8 @@ import {
   CONTACT_EMAIL,
   CONTACT_PHONE_DISPLAY,
   CONTACT_PHONE_HREF,
-  HAS_CONTACT_PHONE,
   CONTACT_ALT_PHONE_DISPLAY,
   CONTACT_ALT_PHONE_HREF,
-  HAS_CONTACT_ALT_PHONE,
 } from "../config/contact";
 import logoMark from "../assets/noor-al-afiya-mark.webp";
 import LanguageSwitcher from "./LanguageSwitcher";
@@ -64,7 +62,7 @@ export default function Header() {
   const navLinks = [
     { to: "/", label: t("nav.home") },
     { to: "/about", label: t("nav.about") },
-    { to: "/services", label: t("nav.services"), matchPrefix: "/care" },
+    { to: "/services", label: t("nav.services"), matchPrefix: "/care/" },
     { to: "/why-us", label: t("nav.whyUs") },
     { to: "/contact", label: t("nav.contact") },
     { to: "/careers", label: t("nav.careers") },

@@ -552,7 +552,7 @@
     "loadingTitle": "جاري تحميل حالة الحجز...",
     "loadingDesc": "جاري استرداد الحالة المباشرة من سجلات رعاية نور العافية.",
     "notFoundTitle": "تتبع طلب رعايتك",
-    "notFoundPlaceholder": "أدخل رقم الحجز (مثال: REQ-12345678)",
+    "notFoundPlaceholder": "أدخل رقم الحجز (مثال: REQ-123456)",
     "trackRequest": "تتبع الطلب",
     "trackingTitle": "تتبع طلب رعايتك",
     "trackingDesc": "تابع كل مرحلة من مراحل طلبك من التقديم حتى الإتمام.",

@@ -655,6 +655,12 @@
     position: relative !important;
   }
 
+  [dir="rtl"] .home-nav {
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+  }
+
   .home-nav-desktop {
     display: none !important;
   }
