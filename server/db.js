@@ -11,9 +11,7 @@ export const prisma =
     log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"],
   });
 
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.__noorPrismaClient = prisma;
-}
+globalForPrisma.__noorPrismaClient = prisma;
 
 /**
  * Verifies connectivity to Supabase PostgreSQL without modifying any data.

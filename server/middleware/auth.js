@@ -92,6 +92,21 @@ export function extractBearerToken(req) {
   return null;
 }
 
+export function getAdminClientFromReq(req) {
+  const token = extractBearerToken(req);
+  const url = getSupabaseUrl();
+  const key = getSupabaseKey();
+  if (!token || !url || !key) return null;
+  return createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    },
+  });
+}
+
 /**
  * Express Middleware:
  * 1. Receives the authenticated user's Supabase access token.
@@ -127,42 +142,91 @@ export async function requireAdmin(req, res, next) {
       isActive: true,
     };
 
-    let adminRecord = await prisma.admin.findUnique({
-      where: { authUserId: verification.user.id },
-      select: selectFields,
-    });
+    let adminRecord = null;
 
-    const userEmail = String(verification.user.email || "").trim().toLowerCase();
-
-    if (!adminRecord && userEmail) {
-      const existingByEmail = await prisma.admin.findFirst({
-        where: { email: { equals: userEmail, mode: "insensitive" } },
+    // 1. Primary: query via Prisma Client
+    try {
+      adminRecord = await prisma.admin.findUnique({
+        where: { authUserId: verification.user.id },
         select: selectFields,
       });
 
-      if (existingByEmail) {
-        adminRecord = await prisma.admin.update({
-          where: { id: existingByEmail.id },
-          data: { authUserId: verification.user.id },
+      const userEmail = String(verification.user.email || "").trim().toLowerCase();
+
+      if (!adminRecord && userEmail) {
+        const existingByEmail = await prisma.admin.findFirst({
+          where: { email: { equals: userEmail, mode: "insensitive" } },
           select: selectFields,
         });
-      } else {
-        const initialAdminEmail = String(process.env.INITIAL_ADMIN_EMAIL || "")
-          .trim()
-          .toLowerCase();
-        if (initialAdminEmail && userEmail === initialAdminEmail) {
-          adminRecord = await prisma.admin.create({
-            data: {
-              authUserId: verification.user.id,
-              name: (
-                process.env.INITIAL_ADMIN_NAME || "NOOR AL AFIYA Administrator"
-              ).trim(),
-              email: userEmail,
-              role: "ADMIN",
-              isActive: true,
-            },
+
+        if (existingByEmail) {
+          adminRecord = await prisma.admin.update({
+            where: { id: existingByEmail.id },
+            data: { authUserId: verification.user.id },
             select: selectFields,
           });
+        } else {
+          const initialAdminEmail = String(process.env.INITIAL_ADMIN_EMAIL || "")
+            .trim()
+            .toLowerCase();
+          if (initialAdminEmail && userEmail === initialAdminEmail) {
+            adminRecord = await prisma.admin.create({
+              data: {
+                authUserId: verification.user.id,
+                name: (
+                  process.env.INITIAL_ADMIN_NAME || "NOOR AL AFIYA Administrator"
+                ).trim(),
+                email: userEmail,
+                role: "ADMIN",
+                isActive: true,
+              },
+              select: selectFields,
+            });
+          }
+        }
+      }
+    } catch (prismaError) {
+      console.warn(
+        "[Admin Auth]: Prisma direct query unavailable, checking via Supabase authenticated RLS client:",
+        prismaError?.message || prismaError
+      );
+    }
+
+    // 2. High-availability fallback: query public.admins via Supabase client with verified bearer token
+    if (!adminRecord) {
+      const supabaseUrl = getSupabaseUrl();
+      const supabaseKey = getSupabaseKey();
+      if (supabaseUrl && supabaseKey) {
+        try {
+          const authClient = createClient(supabaseUrl, supabaseKey, {
+            auth: { persistSession: false, autoRefreshToken: false },
+            global: {
+              headers: {
+                Authorization: `Bearer ${accessToken}`,
+              },
+            },
+          });
+
+          const { data: rows, error: rlsError } = await authClient
+            .from("admins")
+            .select("id, auth_user_id, name, email, role, is_active")
+            .eq("auth_user_id", verification.user.id)
+            .eq("is_active", true)
+            .limit(1);
+
+          if (!rlsError && rows && rows.length > 0) {
+            const row = rows[0];
+            adminRecord = {
+              id: row.id,
+              authUserId: row.auth_user_id,
+              name: row.name,
+              email: row.email,
+              role: row.role,
+              isActive: Boolean(row.is_active),
+            };
+          }
+        } catch (supabaseError) {
+          console.warn("[Admin Auth]: Supabase fallback lookup error:", supabaseError?.message || supabaseError);
         }
       }
     }
@@ -178,9 +242,6 @@ export async function requireAdmin(req, res, next) {
     return next();
   } catch (error) {
     console.error("[Admin Auth Middleware Error]:", error?.message || error);
-    return res.status(500).json({
-      error:
-        "Internal server error while verifying administrator authorization.",
-    });
+    return next(error);
   }
 }

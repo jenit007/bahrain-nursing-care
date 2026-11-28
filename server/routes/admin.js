@@ -1,6 +1,6 @@
 import express from "express";
 import { prisma } from "../db.js";
-import { requireAdmin } from "../middleware/auth.js";
+import { requireAdmin, getAdminClientFromReq } from "../middleware/auth.js";
 import {
   createTemporarySignedDocumentUrl,
   readLocalPrivateDocument,
@@ -183,7 +183,7 @@ router.get("/auth/me", requireAdmin, (req, res) => {
 // 2. PROTECTED ADMIN DASHBOARD STATS & BOOKING MANAGEMENT ROUTES
 // ============================================================================
 
-async function getDashboardStatsHandler(_req, res, next) {
+async function getDashboardStatsHandler(req, res, next) {
   try {
     const [
       totalBookings,
@@ -218,6 +218,37 @@ async function getDashboardStatsHandler(_req, res, next) {
       },
     });
   } catch (error) {
+    const adminClient = getAdminClientFromReq(req);
+    if (adminClient) {
+      try {
+        const [bookingsRes, enquiriesRes, jobsRes] = await Promise.all([
+          adminClient.from("care_bookings").select("status"),
+          adminClient.from("contact_enquiries").select("status"),
+          adminClient.from("job_applications").select("status"),
+        ]);
+
+        if (!bookingsRes.error && !enquiriesRes.error && !jobsRes.error) {
+          const bookings = bookingsRes.data || [];
+          const enquiries = enquiriesRes.data || [];
+          const jobs = jobsRes.data || [];
+
+          return res.json({
+            stats: {
+              totalBookings: bookings.length,
+              pendingBookings: bookings.filter((b) => b.status === "Pending Verification").length,
+              verifiedBookings: bookings.filter((b) => b.status === "Verified").length,
+              completedBookings: bookings.filter((b) => b.status === "Completed").length,
+              totalEnquiries: enquiries.length,
+              newEnquiries: enquiries.filter((e) => e.status === "New").length,
+              totalApplications: jobs.length,
+              newApplications: jobs.filter((j) => j.status === "Application Received").length,
+            },
+          });
+        }
+      } catch (fallbackErr) {
+        console.error("[Dashboard Stats Fallback Error]:", fallbackErr);
+      }
+    }
     return next(error);
   }
 }
@@ -263,6 +294,45 @@ router.get("/bookings", requireAdmin, async (req, res, next) => {
       bookings: bookings.map(formatAdminBooking),
     });
   } catch (error) {
+    const adminClient = getAdminClientFromReq(req);
+    if (adminClient) {
+      try {
+        let query = adminClient
+          .from("care_bookings")
+          .select("*")
+          .order("created_at", { ascending: false });
+        const status = String(req.query.status || "").trim();
+        const date = String(req.query.date || "").trim();
+        if (status && status !== "ALL") {
+          query = query.eq("status", status);
+        }
+        if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+          query = query.eq("preferred_date", date);
+        }
+        const { data, error: qErr } = await query;
+        if (!qErr && data) {
+          return res.json({
+            bookings: data.map((b) => ({
+              id: b.id,
+              bookingReference: b.booking_reference,
+              fullName: b.full_name,
+              email: b.email,
+              phone: b.phone,
+              careType: b.care_type,
+              patientDetails: b.patient_details,
+              preferredDate: b.preferred_date,
+              address: b.address,
+              additionalNotes: b.additional_notes,
+              status: b.status,
+              createdAt: b.created_at,
+              updatedAt: b.updated_at,
+            })),
+          });
+        }
+      } catch (fallbackErr) {
+        console.error("[Bookings Fallback Error]:", fallbackErr);
+      }
+    }
     return next(error);
   }
 });
@@ -398,6 +468,37 @@ async function listEnquiriesHandler(req, res, next) {
       enquiries: enquiries.map(formatAdminEnquiry),
     });
   } catch (error) {
+    const adminClient = getAdminClientFromReq(req);
+    if (adminClient) {
+      try {
+        let query = adminClient
+          .from("contact_enquiries")
+          .select("*")
+          .order("created_at", { ascending: false });
+        const status = String(req.query.status || "").trim();
+        if (status && status !== "ALL") {
+          query = query.eq("status", status);
+        }
+        const { data, error: qErr } = await query;
+        if (!qErr && data) {
+          return res.json({
+            enquiries: data.map((e) => ({
+              id: e.id,
+              fullName: e.full_name,
+              email: e.email,
+              phone: e.phone,
+              subject: e.subject,
+              message: e.message,
+              status: e.status,
+              createdAt: e.created_at,
+              updatedAt: e.updated_at,
+            })),
+          });
+        }
+      } catch (fallbackErr) {
+        console.error("[Enquiries Fallback Error]:", fallbackErr);
+      }
+    }
     return next(error);
   }
 }
@@ -508,6 +609,48 @@ router.get("/job-applications", requireAdmin, async (req, res, next) => {
       applications: applications.map(formatAdminJobApplication),
     });
   } catch (error) {
+    const adminClient = getAdminClientFromReq(req);
+    if (adminClient) {
+      try {
+        let query = adminClient
+          .from("job_applications")
+          .select("*")
+          .order("created_at", { ascending: false });
+        const status = String(req.query.status || "").trim();
+        if (status && status !== "ALL") {
+          query = query.eq("status", status);
+        }
+        const { data, error: qErr } = await query;
+        if (!qErr && data) {
+          return res.json({
+            applications: data.map((a) => ({
+              id: a.id,
+              applicationReference: a.application_reference,
+              fullName: a.full_name,
+              email: a.email,
+              phone: a.phone,
+              cprNo: a.cpr_no,
+              address: a.address,
+              position: a.position,
+              experience: a.experience,
+              qualification: a.qualification,
+              licenseNumber: a.license_number,
+              availability: a.availability,
+              message: a.message,
+              cvPath: a.cv_path,
+              cvOriginalName: a.cv_original_name,
+              certificatePath: a.certificate_path,
+              certificateName: a.certificate_name,
+              status: a.status,
+              createdAt: a.created_at,
+              updatedAt: a.updated_at,
+            })),
+          });
+        }
+      } catch (fallbackErr) {
+        console.error("[Job Applications Fallback Error]:", fallbackErr);
+      }
+    }
     return next(error);
   }
 });

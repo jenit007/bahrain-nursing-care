@@ -30,7 +30,7 @@ app.use(
 // CORS configuration
 const allowedOrigins = (
   process.env.CORS_ORIGIN ||
-  "http://localhost:5173,http://127.0.0.1:5173,https://bahrain-nursing-care.vercel.app"
+  "http://localhost:5173,http://127.0.0.1:5173,https://bahrain-nursing-care.vercel.app,https://www.nooralafiya.com,https://nooralafiya.com"
 )
   .split(",")
   .map((origin) => origin.trim())
@@ -44,6 +44,8 @@ app.use(
         !origin ||
         allowedOrigins.includes(origin) ||
         /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin) ||
+        /^https:\/\/.*\.vercel\.app$/.test(origin) ||
+        /^https:\/\/(www\.)?nooralafiya\.com$/.test(origin) ||
         process.env.NODE_ENV !== "production"
       ) {
         return callback(null, true);
