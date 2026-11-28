@@ -5,6 +5,7 @@ export function getSupabaseUrl() {
   return (
     process.env.SUPABASE_URL ||
     process.env.VITE_SUPABASE_URL ||
+    process.env.VITE_SUPABASE_PROJECT_URL ||
     ""
   )
     .trim()
@@ -17,6 +18,8 @@ function getSupabaseKey() {
     process.env.SUPABASE_SERVICE_ROLE_KEY ||
     process.env.SUPABASE_ANON_KEY ||
     process.env.VITE_SUPABASE_ANON_KEY ||
+    process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.SUPABASE_PUBLISHABLE_KEY ||
     ""
   ).trim();
 }

@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 
 function expressApiPlugin() {
@@ -35,23 +35,45 @@ function expressApiPlugin() {
   };
 }
 
-export default defineConfig({
-  plugins: [react(), expressApiPlugin()],
-  build: {
-    chunkSizeWarningLimit: 900,
-  },
-  server: {
-    port: 5173,
-    ...(process.env.VITE_BACKEND_PROXY_TARGET
-      ? {
-          proxy: {
-            "/api": {
-              target: process.env.VITE_BACKEND_PROXY_TARGET,
-              changeOrigin: true,
-              secure: false,
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "");
+  const supabaseUrl = (
+    env.VITE_SUPABASE_URL ||
+    env.SUPABASE_URL ||
+    env.VITE_SUPABASE_PROJECT_URL ||
+    ""
+  ).trim();
+  const supabaseAnonKey = (
+    env.VITE_SUPABASE_ANON_KEY ||
+    env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+    env.SUPABASE_ANON_KEY ||
+    env.SUPABASE_PUBLISHABLE_KEY ||
+    env.VITE_SUPABASE_KEY ||
+    ""
+  ).trim();
+
+  return {
+    plugins: [react(), expressApiPlugin()],
+    define: {
+      "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(supabaseUrl),
+      "import.meta.env.VITE_SUPABASE_ANON_KEY": JSON.stringify(supabaseAnonKey),
+    },
+    build: {
+      chunkSizeWarningLimit: 900,
+    },
+    server: {
+      port: 5173,
+      ...(process.env.VITE_BACKEND_PROXY_TARGET
+        ? {
+            proxy: {
+              "/api": {
+                target: process.env.VITE_BACKEND_PROXY_TARGET,
+                changeOrigin: true,
+                secure: false,
+              },
             },
-          },
-        }
-      : {}),
-  },
+          }
+        : {}),
+    },
+  };
 });

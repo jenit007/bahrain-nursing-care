@@ -1,10 +1,22 @@
 import { createClient } from "@supabase/supabase-js";
 
-const rawSupabaseUrl = (import.meta.env.VITE_SUPABASE_URL || "").trim();
+const rawSupabaseUrl = (
+  import.meta.env.VITE_SUPABASE_URL ||
+  import.meta.env.VITE_SUPABASE_PROJECT_URL ||
+  ""
+).trim();
+
 const supabaseUrl = rawSupabaseUrl
   .replace(/\/+(rest|auth)\/v1\/?$/i, "")
   .replace(/\/+$/, "");
-const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY || "").trim();
+
+const supabaseAnonKey = (
+  import.meta.env.VITE_SUPABASE_ANON_KEY ||
+  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+  import.meta.env.VITE_SUPABASE_KEY ||
+  import.meta.env.VITE_SUPABASE_PUBLIC_KEY ||
+  ""
+).trim();
 
 export const ADMIN_AUTH_STORAGE_KEY = "noor_supabase_admin_auth";
 
