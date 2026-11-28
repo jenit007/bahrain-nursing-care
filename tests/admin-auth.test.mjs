@@ -18,7 +18,7 @@ const SUPABASE_ANON_KEY = (
 ).trim();
 
 const ADMIN_EMAIL = (process.env.INITIAL_ADMIN_EMAIL || "nooralafiyahomecare@gmail.com").trim();
-const ADMIN_PASSWORD = "Newopen2026@";
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || process.env.INITIAL_ADMIN_PASSWORD || "";
 const LOCAL_API_BASE = "http://localhost:5173";
 
 test("1. Supabase Client Initialization with publishable key", async () => {

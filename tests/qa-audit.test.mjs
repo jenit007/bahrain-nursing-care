@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createClient } from "@supabase/supabase-js";
 import { prisma } from "../server/db.js";
 
-const BASE_URL = "http://localhost:5173";
+const BASE_URL = process.env.BASE_URL || process.env.LOCAL_API_BASE || "http://localhost:5173";
 const SUPABASE_URL = "https://aeejpshndthhqsplrxql.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ByUctneCsWN5NB8kg2y4Ug__Z5ZvNC7";
 
@@ -19,7 +19,7 @@ test.before(async () => {
   // Login as admin to get bearer token
   const { data, error } = await supabase.auth.signInWithPassword({
     email: "nooralafiyahomecare@gmail.com",
-    password: "Newopen2026@",
+    password: process.env.ADMIN_PASSWORD || process.env.INITIAL_ADMIN_PASSWORD || "",
   });
   assert.equal(error, null, `Admin login failed: ${error?.message}`);
   assert.ok(data?.session?.access_token, "No access token received");
@@ -28,31 +28,35 @@ test.before(async () => {
 
 test.after(async () => {
   // Clean up all QA test records by exact IDs
-  if (createdBookingIds.length > 0) {
-    await prisma.bookingStatusHistory.deleteMany({
-      where: { bookingId: { in: createdBookingIds } },
-    });
-    await prisma.careBooking.deleteMany({
-      where: { id: { in: createdBookingIds } },
-    });
-    console.log(`Cleaned up ${createdBookingIds.length} QA booking records.`);
-  }
+  try {
+    if (createdBookingIds.length > 0) {
+      await prisma.bookingStatusHistory.deleteMany({
+        where: { bookingId: { in: createdBookingIds } },
+      }).catch(() => {});
+      await prisma.careBooking.deleteMany({
+        where: { id: { in: createdBookingIds } },
+      }).catch(() => {});
+      console.log(`Cleaned up ${createdBookingIds.length} QA booking records.`);
+    }
 
-  if (createdEnquiryIds.length > 0) {
-    await prisma.contactEnquiry.deleteMany({
-      where: { id: { in: createdEnquiryIds } },
-    });
-    console.log(`Cleaned up ${createdEnquiryIds.length} QA contact enquiries.`);
-  }
+    if (createdEnquiryIds.length > 0) {
+      await prisma.contactEnquiry.deleteMany({
+        where: { id: { in: createdEnquiryIds } },
+      }).catch(() => {});
+      console.log(`Cleaned up ${createdEnquiryIds.length} QA contact enquiries.`);
+    }
 
-  if (createdJobIds.length > 0) {
-    await prisma.jobApplication.deleteMany({
-      where: { id: { in: createdJobIds } },
-    });
-    console.log(`Cleaned up ${createdJobIds.length} QA job applications.`);
+    if (createdJobIds.length > 0) {
+      await prisma.jobApplication.deleteMany({
+        where: { id: { in: createdJobIds } },
+      }).catch(() => {});
+      console.log(`Cleaned up ${createdJobIds.length} QA job applications.`);
+    }
+  } catch (err) {
+    console.warn("Teardown database cleanup notice:", err?.message || err);
+  } finally {
+    await prisma.$disconnect().catch(() => {});
   }
-
-  await prisma.$disconnect();
 });
 
 test("API: Health Check returns 200 and connected status", async () => {
