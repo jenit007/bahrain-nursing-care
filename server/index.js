@@ -28,35 +28,64 @@ app.use(
 );
 
 // CORS configuration
-const allowedOrigins = (
-  process.env.CORS_ORIGIN ||
-  "http://localhost:5173,http://127.0.0.1:5173,https://bahrain-nursing-care.vercel.app,https://www.nooralafiya.com,https://nooralafiya.com"
-)
+// Explicit allowlist of mandatory production domains and trusted origins
+const MANDATORY_PRODUCTION_ORIGINS = [
+  "https://www.nooralafiya.com",
+  "https://nooralafiya.com",
+  "https://bahrain-nursing-care.vercel.app",
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+];
+
+const envOrigins = (process.env.CORS_ORIGIN || "")
   .split(",")
   .map((origin) => origin.trim())
   .filter(Boolean);
 
-app.use(
-  cors({
-    origin(origin, callback) {
-      // Allow same-origin or server-to-server requests with no Origin header
-      if (
-        !origin ||
-        allowedOrigins.includes(origin) ||
-        /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin) ||
-        /^https:\/\/.*\.vercel\.app$/.test(origin) ||
-        /^https:\/\/(www\.)?nooralafiya\.com$/.test(origin) ||
-        process.env.NODE_ENV !== "production"
-      ) {
-        return callback(null, true);
-      }
-      return callback(new Error("Origin not allowed by CORS policy"));
-    },
-    credentials: true,
-    methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization", "X-CSRF-Token"],
-  })
-);
+const allowedOriginsSet = new Set([...MANDATORY_PRODUCTION_ORIGINS, ...envOrigins]);
+
+function isOriginAllowed(origin) {
+  // Allow same-origin, curl, server-to-server or requests without an Origin header
+  if (!origin) return true;
+
+  // Exact allowlist match
+  if (allowedOriginsSet.has(origin)) return true;
+
+  // Strict regex match for official production domain (www and non-www)
+  if (/^https:\/\/(www\.)?nooralafiya\.com$/.test(origin)) return true;
+
+  // Allow local development on any port (localhost / 127.0.0.1)
+  if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return true;
+
+  // Allow verified Vercel preview deployments
+  if (/^https:\/\/[a-z0-9-]+(\.vercel\.app|-jenit007s-projects\.vercel\.app)$/.test(origin)) return true;
+
+  return false;
+}
+
+const corsMiddleware = cors({
+  origin(origin, callback) {
+    if (isOriginAllowed(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error("Origin not allowed by CORS policy"));
+  },
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: [
+    "Content-Type",
+    "Authorization",
+    "Accept",
+    "X-CSRF-Token",
+    "Origin",
+    "X-Requested-With",
+  ],
+  exposedHeaders: ["Content-Range", "X-Content-Range"],
+  maxAge: 86400,
+  optionsSuccessStatus: 204,
+});
+
+app.use(corsMiddleware);
 
 app.use(express.json({ limit: "256kb" }));
 app.use(express.urlencoded({ extended: true, limit: "256kb" }));

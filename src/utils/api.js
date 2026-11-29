@@ -61,6 +61,9 @@ async function apiRequest(path, options = {}) {
   if (!(options.body instanceof FormData) && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
+  if (!headers.has("Accept")) {
+    headers.set("Accept", "application/json");
+  }
 
   // Automatically attach Supabase Auth Bearer token for protected /api/admin/* endpoints
   if (path.startsWith("/api/admin") && !headers.has("Authorization")) {
