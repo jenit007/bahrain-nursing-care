@@ -407,6 +407,37 @@ router.patch("/bookings/:id/status", requireAdmin, async (req, res, next) => {
 });
 
 /**
+ * DELETE /api/admin/bookings/:id
+ * Deletes a booking and its status history. Restricted to authorized administrators.
+ */
+router.delete("/bookings/:id", requireAdmin, async (req, res, next) => {
+  try {
+    const existing = await findBookingByIdentifier(req.params.id, false);
+    if (!existing) {
+      return res.status(404).json({ error: "Care booking not found." });
+    }
+
+    await prisma.$transaction(async (tx) => {
+      await tx.bookingStatusHistory.deleteMany({
+        where: { bookingId: existing.id },
+      });
+      await tx.careBooking.delete({
+        where: { id: existing.id },
+      });
+    });
+
+    return res.json({
+      success: true,
+      message: `Booking ${existing.bookingReference} deleted successfully.`,
+      deletedId: existing.id,
+      bookingReference: existing.bookingReference,
+    });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+/**
  * GET /api/admin/bookings/:id/history
  */
 router.get("/bookings/:id/history", requireAdmin, async (req, res, next) => {
